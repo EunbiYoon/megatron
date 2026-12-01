@@ -1,12 +1,14 @@
 #!/bin/bash
 #SBATCH --account=pi_dagarwal_umass_edu
 #SBATCH --job-name=ttt-fix-1e-6
-#SBATCH --partition=gpu
+#SBATCH --partition=gpu-highvram          # 변경: L40S가 옮겨간 파티션 (sinfo로 이름 확인)
 #SBATCH --nodes=1
-#SBATCH --gres=gpu:l40s:4
+#SBATCH --gpus=4                          # 변경: --gres 대신
+#SBATCH --constraint=l40s                 # 추가: GPU 타입은 constraint로
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=256G
-#SBATCH --time=14-00:00:00
+#SBATCH --time=5-00:00:00
+#SBATCH --qos=long                        # 추가: 2일 넘게 돌리려면 필수 (PartitionTimeLimit 원인)
 #SBATCH --exclude=gpu037,gpu038
 #SBATCH --mail-user=eunbiyoon@umass.edu
 #SBATCH --mail-type=BEGIN,END,FAIL,TIME_LIMIT_10

@@ -1,12 +1,14 @@
 #!/bin/bash
 #SBATCH --account=pi_dagarwal_umass_edu
 #SBATCH --job-name=ttt-fix-2e-6
-#SBATCH --partition=gpu
+#SBATCH --partition=gpu-highvram          # 변경
 #SBATCH --nodes=1
-#SBATCH --gres=gpu:l40s:4
+#SBATCH --gpus=4                          # 변경
+#SBATCH --constraint=l40s                 # 추가
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=256G
-#SBATCH --time=14-00:00:00
+#SBATCH --time=5-00:00:00
+#SBATCH --qos=long                        # 추가
 #SBATCH --exclude=gpu037,gpu038
 #SBATCH --mail-user=eunbiyoon@umass.edu
 #SBATCH --mail-type=BEGIN,END,FAIL,TIME_LIMIT_10

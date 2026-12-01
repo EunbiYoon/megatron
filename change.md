@@ -260,3 +260,8 @@ m1b 결과(LoRA + lr 1e-6, min_lr 없음)를 보면 val 승률이 거의 안 변
 - 원인: 10-22 LoRA 지원 추가 때 `roll/third_party/megatron/mcore_adapter_weight_sync_patch.py`의 `_mca_named_params()`에서 PeftModel이 아닌 경우(=full-FT)의 분기가 원래 `converter._mca_named_params_with_vp_stage(models)` 대신 **자기 자신을 호출**하게 잘못 작성됨. LoRA run은 모든 chunk가 PeftModel이라 이 분기를 안 타서 문제 없었음.
 - 수정: 해당 분기를 `for _adapter_name, vp_stage, mca_name, weight in converter._mca_named_params_with_vp_stage(models): yield vp_stage, mca_name, weight`로 복구. 실행 중인 LoRA job(65995405)은 이미 모듈을 로드했고 LoRA 분기만 써서 영향 없음.
 - fix full-FT 2개는 아직 재제출 안 함.
+
+### 2026-10-26: LoRA lr 5e-6 2장 run 추가
+- 이유: 1e-5 2장 run(65995405)이 형식 오류는 step 13쯤까지 해결(후공 wrong_format 0.42→~0.05)했지만 그 뒤 score 정체, `critic/entropy/mean` 0.22→0.34 계속 상승·log_prob 하락 → lr이 큰 쪽일 가능성. 1e-6/2e-6 4장 run은 아직 PENDING이라 중간값으로 비교용.
+- 신규: `agentic_val_tictactoe_selfplay_fix_lora_lr5e6_2gpu.yaml`(= lr1e5_2gpu에서 `learning_rate 5.0e-6`, `min_lr 5.0e-7`만 변경), `run_agentic_pipeline_..._fix_lora_lr5e6_2gpu.sh`, `sbatch_fix_lora_lr5e6_2gpu.sh`(2×L40S, 128G, 2-06:00:00, 출력 `runs/tictactoe_selfplay_fix_lora_lr5e6_2gpu/`).
+- 제출: **`ttt-lora-5e-6-2g` 66144174** (로그 `slurm_logs/ttt-lora-5e-6-2g-66144174.out`).
